@@ -48,12 +48,37 @@
         target: "/opt/Joplin/Joplin --disable-gpu --ozone-platform=x11"
         location: "{{ home }}/.local/share/applications/Joplin.desktop"
 
+    - name: "Configuring vscode application shortcut (1/3)..."
+      desktop_launchers:
+        freedesktop_Name: Visual Studio Code
+        freedesktop_Icon: vscode
+        freedesktop_Actions: new-empty-window;new-from-selector;
+        target: /usr/share/code/code --disable-gpu --ozone-platform=x11 %F
+        location: "{{ home }}/.local/share/applications/code.desktop"
+
+    - name: "Configuring vscode application shortcut (2/3)..."
+      desktop_launchers:
+        head: Desktop Action new-empty-window
+        freedesktop_Name: New Empty Window
+        freedesktop_Icon: vscode
+        target: /usr/share/code/code --disable-gpu --ozone-platform=x11 --new-window %F
+        location: "{{ home }}/.local/share/applications/code.desktop"
+
+    - name: "Configuring vscode application shortcut (3/3)..."
+      desktop_launchers:
+        head: Desktop Action new-from-selector
+        freedesktop_Name: New From Selector
+        freedesktop_Icon: vscode
+        target: bash -ic "icode"
+        location: "{{ home }}/.local/share/applications/code.desktop"
+
     - name: "Configuring MotionBox application shortcut..."
       desktop_launchers:
         freedesktop_Name: MotionBox
         freedesktop_Icon: "{{ home }}/.local/share/icons/motionbox.png"
         target: 'bash -c "export LD_LIBRARY_PATH=/opt/MotionBox; export QT_PLUGIN_PATH=/opt/MotionBox; /opt/MotionBox/MotionBox"'
         location: "{{ home }}/.local/share/applications/MotionBox.desktop"
+
     - name: "Configuring connectWindows application shortcut..."
       desktop_launchers:
         freedesktop_Name: Windows

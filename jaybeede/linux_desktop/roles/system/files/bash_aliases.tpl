@@ -561,9 +561,9 @@ function icode {
             exit 1
         fi
     else
-        root_folder=$vpj
+        root_folder=$vpjp
         # No sub_folder provided, show dropdown UI
-        mapfile -t sub_folders < <(find "$root_folder" -mindepth 2 -maxdepth 2 -type d -not -path '*/.*' -printf "%P\n" | sort)
+        mapfile -t sub_folders < <(find "$root_folder" -mindepth 1 -maxdepth 1 -type d -not -path '*/.*' -printf "%P\n" | sort)
 
         if [ ${#sub_folders[@]} -eq 0 ]; then
             echo "Error: No sub_folders found in $root_folder"
@@ -581,7 +581,7 @@ function icode {
         folder="$root_folder/$sub_folder"
     fi
     # Open VSCode in the specified sub_folder
-    code "$folder"
+    gtk-launch code "$folder"
 }
 
 alias gnome-reload="killall -1 gnome-shell"
