@@ -1,23 +1,23 @@
 ---
 - block:
     - name: "Logical evaluation..."
-      stat:
+      ansible.builtin.stat:
         path: "/etc/apt/sources.list.d/vscode.list"
       register: f
 
     - name: "Adding Microsoft Repo key"
-      apt_key:
+      ansible.builtin.apt_key:
         url: https://packages.microsoft.com/keys/microsoft.asc
         state: present
       when: not f.stat.exists
 
     - name: "Configuring Microsoft Repo"
-      apt_repository:
+      ansible.builtin.apt_repository:
         repo: deb [arch=amd64] https://packages.microsoft.com/repos/vscode stable main
       when: not f.stat.exists
 
     - name: "Fixing Microsoft Repo..."
-      command: mv "/etc/apt/sources.list.d/packages_microsoft_com_repos_vscode.list" "/etc/apt/sources.list.d/vscode.list"
+      ansible.builtin.command: mv "/etc/apt/sources.list.d/packages_microsoft_com_repos_vscode.list" "/etc/apt/sources.list.d/vscode.list"
       when: not f.stat.exists
 
     # - name: "install system updates for ubuntu systems"
@@ -26,7 +26,7 @@
     #     cache_valid_time: 3600
 
     - name: "Install some system tools..."
-      apt:
+      ansible.builtin.apt:
         pkg:
           - sshpass
           - tree
@@ -86,12 +86,12 @@
           - libfuse2 # needed by pCloudDrive
 
     - name: "Install locate package..."
-      apt:
+      ansible.builtin.apt:
         pkg: locate
       notify: Run updatedb
 
     - name: "Install Desktop Applications (1/3)..."
-      apt:
+      ansible.builtin.apt:
         pkg:
           - element-desktop
           - firefox
@@ -117,14 +117,14 @@
           # - gir1.2-edataserver
 
     - name: "Install motionbox related packages..."
-      apt:
+      ansible.builtin.apt:
         pkg:
           - libtorrent-dev
           - libdvd-pkg
           - ubuntu-restricted-extras
 
     - name: "Install Desktop Applications (2/3)..."
-      flatpak:
+      community.general.flatpak:
         name:
           - flathub
           - com.github.tchx84.Flatseal
@@ -134,18 +134,18 @@
           - org.pipewire.Helvum
 
     - name: "Install Desktop Applications (3/3)..."
-      snap:
+      community.general.snap:
         name:
           - drawio
 
     - name: "Install Desktop Applications (3/3)..."
-      snap:
+      community.general.snap:
         name:
           - dmd
-        classic: yes
+        classic: true
 
     - name: "Install Regional Packages..."
-      apt:
+      ansible.builtin.apt:
         pkg:
           - "hunspell-{{ language }}"
           - "hunspell-{{ language }}-revised"
@@ -154,7 +154,7 @@
           - "mythes-{{ language }}"
 
     - name: Installing pCloudDrive (1/3)...
-      file:
+      ansible.builtin.file:
         path: /opt/pCloud/
         state: directory
         mode: "0755"
@@ -162,7 +162,7 @@
         group: "{{ user }}"
 
     - name: "Logical evaluation..."
-      stat:
+      ansible.builtin.stat:
         path: /opt/pCloud/pCloudDrive
       register: f
 
@@ -176,16 +176,16 @@
       when: not f.stat.exists
 
     - name: Setting correct permissions to /opt/pCloud/pCloudDrive (3/3)...
-      file:
+      ansible.builtin.file:
         path: /opt/pCloud
         mode: "0755"
         owner: "{{ user }}"
         group: "{{ user }}"
-        recurse: yes
+        recurse: true
       when: not f.stat.exists
 
     - name: "Logical evaluation..."
-      stat:
+      ansible.builtin.stat:
         path: /opt/Joplin/Joplin
       register: f
 
@@ -207,7 +207,7 @@
       when: not f.stat.exists
 
     - name: "Logical evaluation..."
-      stat:
+      ansible.builtin.stat:
         path: /opt/MotionBox/MotionBox
       register: f
 
@@ -230,12 +230,12 @@
       when: not f.stat.exists
 
     - name: "Setting correct permissions to /opt/MotionBox (3/5)..."
-      file:
+      ansible.builtin.file:
         path: "/opt/MotionBox-2.0.0-4"
         mode: "0755"
         owner: "{{ user }}"
         group: "{{ user }}"
-        recurse: yes
+        recurse: true
       when: not f.stat.exists
 
     - name: Preparing MotionBox (4/5)...
@@ -252,7 +252,7 @@
       when: not f.stat.exists
 
     - name: "Removing some default Desktop Applications..."
-      apt:
+      ansible.builtin.apt:
         pkg:
           - aisleriot
           - brasero
@@ -275,13 +275,13 @@
           - transmission-gtk
           - virt-viewer
         state: absent
-        purge: yes
+        purge: true
 
     - name: "Remove dependencies that are no longer required"
-      apt:
-        autoremove: yes
+      ansible.builtin.apt:
+        autoremove: true
   #remove at the end fswatch
   #libsodium-dev
 
-  become: yes
+  become: true
   become_user: "root"

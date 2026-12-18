@@ -1,32 +1,32 @@
 - name: "Kernel attributes update"
-  command: sysctl -p
+  ansible.builtin.command: sysctl -p
 
 - name: "Update grub"
-  command: update-grub
+  ansible.builtin.command: update-grub
 
 - name: "Restart firewalld"
-  systemd:
+  ansible.builtin.systemd:
     name: "firewalld"
     state: restarted
-    enabled: yes
+    enabled: true
 
 - name: "Restart libvirtd"
-  systemd:
+  ansible.builtin.systemd:
     name: "libvirtd"
     state: restarted
-    enabled: yes
+    enabled: true
 
 - name: "Restart sshd"
-  systemd:
+  ansible.builtin.systemd:
     name: "ssh"
     state: restarted
-    enabled: yes
+    enabled: true
 
 - name: "Fix broken packages"
-  shell: apt --fix-broken -y install
+  ansible.builtin.shell: apt --fix-broken -y install
 
 - name: "Reload udev rules 1"
-  command: sudo udevadm control --reload-rules
+  ansible.builtin.command: sudo udevadm control --reload-rules
 
 - name: "Reload udev rules 2"
-  command: sudo udevadm trigger
+  ansible.builtin.command: sudo udevadm trigger

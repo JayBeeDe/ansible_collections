@@ -1,32 +1,32 @@
 ---
 - name: "Update grub"
-  command: update-grub
+  ansible.builtin.command: update-grub
 
 - name: "Restart firewalld"
-  systemd:
+  ansible.builtin.systemd:
     name: "firewalld"
     state: restarted
-    enabled: yes
-  become: yes
+    enabled: true
+  become: true
   become_user: root
 
 - name: "Restart libvirtd"
-  systemd:
+  ansible.builtin.systemd:
     name: "libvirtd"
     state: restarted
-    enabled: yes
-  become: yes
+    enabled: true
+  become: true
   become_user: root
 
 - name: "Restart sshd"
-  systemd:
+  ansible.builtin.systemd:
     name: "ssh"
     state: restarted
-    enabled: yes
-  become: yes
+    enabled: true
+  become: true
   become_user: root
 
 - name: "Fix broken packages"
-  shell: apt --fix-broken -y install
-  become: yes
+  ansible.builtin.shell: apt --fix-broken -y install
+  become: true
   become_user: root

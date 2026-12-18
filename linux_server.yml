@@ -4,17 +4,17 @@
   collections:
     - jaybeede.linux_server
   tasks:
-    - include_role:
+    - ansible.builtin.include_role:
         name: "{{ item }}"
       loop:
         - packages
         - system
-    - include_role:
+    - ansible.builtin.include_role:
         name: "{{ item }}"
       loop:
         - web
         - cron
       when: inventory_hostname in groups["web"]
-    - include_role:
+    - ansible.builtin.include_role:
         name: edge
       when: inventory_hostname in groups["edge"]

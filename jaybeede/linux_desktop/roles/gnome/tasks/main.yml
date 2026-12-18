@@ -1,7 +1,7 @@
 ---
 - block:
     - name: Setting Start Screen...
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/favicon.png"
         dest: /usr/share/plymouth/custom.png
         mode: 0644
@@ -9,27 +9,27 @@
         group: root
 
     - name: Preparing gnome extension environment...
-      file:
+      ansible.builtin.file:
         path: /usr/share/gnome-shell/extensions/
         mode: 0777
         owner: root
         group: root
-        recurse: yes
+        recurse: true
 
     - name: Mounting themes & icons directories for flatpak applications...
-      shell: flatpak override --filesystem={{ target_item }}
+      ansible.builtin.shell: flatpak override --filesystem={{ target_item }}
       loop:
         - "{{ home }}/.themes"
         - "{{ home }}/.icons"
       loop_control:
         loop_var: target_item
 
-  become: yes
+  become: true
   become_user: root
 
 - block:
     - name: Installing and enabling Gnome Extensions (forcing mode)...
-      gnome_extensions:
+      jaybeede.linux_desktop.gnome_extensions:
         url: "{{ extension_item }}"
         action: enable
         scope: system
@@ -39,12 +39,12 @@
         - https://extensions.gnome.org/extension-data/panel-date-formatatareao.es.v5.shell-extension.zip
         - https://github.com/darkretailer/gnome-shell-extension_maxi
         - https://extensions.gnome.org/extension-data/unblanksun.wxggmail.com.v22.shell-extension.zip
-      ignore_errors: True
+      ignore_errors: true
       loop_control:
         loop_var: extension_item
 
     - name: Installing and enabling Gnome Extensions...
-      gnome_extensions:
+      jaybeede.linux_desktop.gnome_extensions:
         url: "{{ extension_item }}"
         action: enable
         scope: system
@@ -60,32 +60,32 @@
         - https://extensions.gnome.org/extension-data/color-pickertuberry.v28.shell-extension.zip
         - https://extensions.gnome.org/extension-data/window-thumbnailsG-dH.github.com.v9.shell-extension.zip
       notify: Reload gnome sleep
-      ignore_errors: True
+      ignore_errors: true
       loop_control:
         loop_var: extension_item
 
-    - meta: flush_handlers
+    - ansible.builtin.meta: flush_handlers
 
     - name: Installing and enabling Arc-menu Extension...
-      gnome_extensions:
+      jaybeede.linux_desktop.gnome_extensions:
         url: https://gitlab.com/arcmenu/ArcMenu
         action: enable
         scope: system
         tokenGithub: "{{ tokenGithub }}"
       notify: Reload gnome sleep
-      ignore_errors: True
+      ignore_errors: true
       register: arcMenu
 
     - name: Patching arc menu gnome extension...
-      command: glib-compile-schemas /usr/share/gnome-shell/extensions/arcmenu@arcmenu.com/schemas/
+      ansible.builtin.command: glib-compile-schemas /usr/share/gnome-shell/extensions/arcmenu@arcmenu.com/schemas/
       notify: Reload gnome
       when: arcMenu.changed
 
-    - meta: flush_handlers
+    - ansible.builtin.meta: flush_handlers
 
     - name: Setting Start Screen...
-      dconf: key="/org/gnome/login-screen/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/login-screen/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: logo, value: "'/usr/share/plymouth/custom.png'" }
         - { key: banner-message-enable, value: "true" }
         - { key: banner-message-text, value: "'{{ legal_name }} {{ legal_email }}'" }
@@ -93,8 +93,8 @@
         loop_var: line_item
 
     - name: Setting theme color...
-      dconf: key="/org/gnome/desktop/interface/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/desktop/interface/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: gtk-theme, value: "'{{ theme_secondary_name }}'" }
         - { key: icon-theme, value: "'{{ theme_secondary_name }}'" }
         - { key: font-hinting, value: "'full'" }
@@ -102,7 +102,7 @@
         loop_var: line_item
 
     - name: Setting theme color for flatpak applications (1/2)...
-      copy:
+      ansible.builtin.copy:
         src: "{{ line_item.srcDir }}"
         dest: "{{ line_item.destDir }}"
         remote_src: true
@@ -118,13 +118,13 @@
         loop_var: line_item
 
     - name: Setting theme color for flatpak applications (2/2)...
-      shell: "flatpak override --user --env=GTK_THEME={{ theme_secondary_name }} --env=ICON_THEME={{ theme_secondary_name }}"
+      ansible.builtin.shell: "flatpak override --user --env=GTK_THEME={{ theme_secondary_name }} --env=ICON_THEME={{ theme_secondary_name }}"
 
     - name: Set dark mode
-      dconf: key="/org/gnome/shell/extensions/user-theme/name" value="'{{ theme_secondary_name }}'"
+      community.general.dconf: key="/org/gnome/shell/extensions/user-theme/name" value="'{{ theme_secondary_name }}'"
 
     - name: Configuring qt dark mode (1/2)...
-      file:
+      ansible.builtin.file:
         path: "{{ home }}/.config/qt5ct/"
         state: directory
         mode: 0755
@@ -132,7 +132,7 @@
         group: "{{ user }}"
 
     - name: Configuring qt dark mode (2/2)...
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/qt5ct.ini"
         dest: "{{ home }}/.config/qt5ct/qt5ct.conf"
         mode: 0600
@@ -140,7 +140,7 @@
         group: "{{ user }}"
 
     - name: Configuring gtk dark mode (1/4)...
-      file:
+      ansible.builtin.file:
         path: "{{ home }}/.config/gtk-3.0/"
         state: directory
         mode: 0755
@@ -148,7 +148,7 @@
         group: "{{ user }}"
 
     - name: Configuring gtk dark mode (2/4)...
-      file:
+      ansible.builtin.file:
         path: "{{ home }}/.config/gtk-4.0/"
         state: directory
         mode: 0755
@@ -156,7 +156,7 @@
         group: "{{ user }}"
 
     - name: Configuring gtk dark mode (3/4)...
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/gtk-3.0.ini.tpl"
         dest: "{{ home }}/.config/gtk-3.0/settings.ini"
         mode: 0664
@@ -164,7 +164,7 @@
         group: "{{ user }}"
 
     - name: Configuring gtk dark mode (4/4)...
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/gtk-4.0.ini.tpl"
         dest: "{{ home }}/.config/gtk-4.0/settings.ini"
         mode: 0664
@@ -172,8 +172,8 @@
         group: "{{ user }}"
 
     - name: Setting night light...
-      dconf: key="/org/gnome/settings-daemon/plugins/color/night-light-{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/settings-daemon/plugins/color/night-light-{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: schedule-automatic, value: "false" }
         - { key: temperature, value: "4000" }
         - { key: schedule-from, value: "3.0" }
@@ -183,20 +183,20 @@
         loop_var: line_item
 
     - name: Configuring zoom factor
-      dconf: key="/org/gnome/desktop/wm/preferences/button-layout" value="'appmenu:minimize,maximize,close'"
+      community.general.dconf: key="/org/gnome/desktop/wm/preferences/button-layout" value="'appmenu:minimize,maximize,close'"
 
     - name: Configuring Terminator as default system terminal (1/2)...
-      dconf: key="/org/gnome/desktop/applications/terminal/exec" value="'/usr/bin/terminator'"
+      community.general.dconf: key="/org/gnome/desktop/applications/terminal/exec" value="'/usr/bin/terminator'"
 
     - name: Configuring Terminator as default system terminal (2/2)...
-      dconf: key="/org/gnome/desktop/applications/terminal/exec-arg" value="'-x'"
+      community.general.dconf: key="/org/gnome/desktop/applications/terminal/exec-arg" value="'-x'"
 
     - name: Disabling autorun USB...
-      dconf: key="/org/gnome/desktop/media-handling/autorun-never" value="true"
+      community.general.dconf: key="/org/gnome/desktop/media-handling/autorun-never" value="true"
 
     - name: Setting Up Evince PDF...
-      dconf: key="/org/gnome/evince/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/evince/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: page-cache-size, value: "uint32 1024" }
         - { key: default/continuous, value: "true" }
         - { key: default/dual-page, value: "true" }
@@ -206,15 +206,15 @@
         loop_var: line_item
 
     - name: Setting nemo as default file manager (1/2)...
-      command: xdg-mime default nemo.desktop inode/directory application/x-gnome-saved-search
+      ansible.builtin.command: xdg-mime default nemo.desktop inode/directory application/x-gnome-saved-search
       changed_when: false
 
     - name: Setting nemo as default file manager (2/2)...
-      dconf: key="/org/gnome/desktop/background/show-desktop-icons" value="false"
+      community.general.dconf: key="/org/gnome/desktop/background/show-desktop-icons" value="false"
 
     - name: Setting up nemo...
-      dconf: key="/org/nemo/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/nemo/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: desktop/show-desktop-icons, value: "true" }
         - { key: preferences/default-folder-viewer, value: "'compact-view'" }
         - { key: preferences/date-format, value: "'iso'" }
@@ -229,7 +229,7 @@
         loop_var: line_item
 
     - name: Configuring V & H scrollbars width (1/2)...
-      file:
+      ansible.builtin.file:
         path: "{{ home }}/.config/gtk-3.0/gtk.css"
         state: touch
         mode: 0755
@@ -238,7 +238,7 @@
       changed_when: false
 
     - name: Configuring V & H scrollbars width (2/2)...
-      blockinfile:
+      ansible.builtin.blockinfile:
         path: "{{ home }}/.config/gtk-3.0/gtk.css"
         marker: "/* {mark} ANSIBLE MANAGED BLOCK*/"
         insertafter: EOF
@@ -253,8 +253,8 @@
           }
 
     - name: Setting Up Power settings
-      dconf: key="/org/gnome/settings-daemon/plugins/power/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/settings-daemon/plugins/power/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: button-hibernate, value: "'nothing'" }
         - { key: button-power, value: "'shutdown'" }
         - { key: button-sleep, value: "'suspend'" }
@@ -271,11 +271,11 @@
         loop_var: line_item
 
     - name: Setting Up Session settings...
-      dconf: key="/org/gnome/desktop/session/idle-delay" value="uint32 0"
+      community.general.dconf: key="/org/gnome/desktop/session/idle-delay" value="uint32 0"
 
     - name: Setting Up Screensaver settings
-      dconf: key="/org/gnome/desktop/screensaver/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/desktop/screensaver/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: lock-delay, value: "uint32 0" }
         - { key: lock-enabled, value: "false" }
         - { key: logout-enabled, value: "false" }
@@ -284,7 +284,7 @@
         loop_var: line_item
 
     - name: Configuring notifications...
-      dconf: key="/org/gnome/desktop/notifications/application/{{ notification_item }}/enable" value="false"
+      community.general.dconf: key="/org/gnome/desktop/notifications/application/{{ notification_item }}/enable" value="false"
       loop:
         - apport-gtk
         - brasero
@@ -329,22 +329,22 @@
         loop_var: notification_item
 
     - name: Configuring pop-shell extension...
-      dconf: key="/org/gnome/shell/extensions/pop-shell/show-title" value="true"
+      community.general.dconf: key="/org/gnome/shell/extensions/pop-shell/show-title" value="true"
 
     - name: Configuring unblank extension...
-      dconf: key="/org/gnome/shell/extensions/unblank/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/shell/extensions/unblank/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: time, value: "0" }
         - { key: power, value: "false" }
       loop_control:
         loop_var: line_item
 
     - name: Configuring Panel Date Format extension...
-      dconf: key="/org/gnome/shell/extensions/panel-date-format/format" value="'%Y-%m-%d %H:%M:%S'"
+      community.general.dconf: key="/org/gnome/shell/extensions/panel-date-format/format" value="'%Y-%m-%d %H:%M:%S'"
 
     - name: Configuring bingwallpaper...
-      dconf: key="/org/gnome/shell/extensions/bingwallpaper/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/shell/extensions/bingwallpaper/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: time, value: "0" }
         - { key: resolution, value: "'1920x1080'" }
         - { key: set-lock-screen, value: "true" }
@@ -357,7 +357,7 @@
         loop_var: line_item
 
     - name: Configuring arc-menu (1/2)...
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/{{ png_item }}.png"
         dest: "{{ home }}/.local/share/icons/{{ png_item }}.png"
         mode: 0755
@@ -370,8 +370,8 @@
         loop_var: png_item
 
     - name: Configuring arc-menu (2/2)...
-      dconf: key="/org/gnome/shell/extensions/arcmenu/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/shell/extensions/arcmenu/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: arc-menu-placement, value: "'DTP'" }
         - { key: avatar-style, value: "'Square'" }
         - { key: border-color, value: "'rgb(46,52,54)'" }
@@ -418,8 +418,8 @@
         loop_var: line_item
 
     - name: Configuring dash-to-panel...
-      dconf: key="/org/gnome/shell/extensions/dash-to-panel/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/shell/extensions/dash-to-panel/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: animate-app-switch, value: "true" }
         - { key: animate-appicon-hover, value: "false" }
         - {
@@ -486,8 +486,8 @@
         loop_var: line_item
 
     - name: Configuring sound-output-device-choose...
-      dconf: key="/org/gnome/shell/extensions/sound-output-device-chooser/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/shell/extensions/sound-output-device-chooser/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: cannot-activate-hidden-device, value: "true" }
         - { key: expand-volume-menu, value: "true" }
         - { key: hide-menu-icons, value: "false" }
@@ -504,7 +504,7 @@
         loop_var: line_item
 
     - name: Configuring maxi...
-      dconf: key="/org/gnome/shell/extensions/maxi/{{ position_item }}" value="true"
+      community.general.dconf: key="/org/gnome/shell/extensions/maxi/{{ position_item }}" value="true"
       loop:
         - horizontal
         - vertical
@@ -512,8 +512,8 @@
         loop_var: position_item
 
     - name: Configuring color-picker...
-      dconf: key="/org/gnome/shell/extensions/color-picker/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/shell/extensions/color-picker/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: enable-shortcut, value: "true" }
         - { key: enable-systray, value: "false" }
         - { key: notify-style, value: "uint32 1" }
@@ -521,8 +521,8 @@
         loop_var: line_item
 
     - name: Configuring window-thumbnails...
-      dconf: key="/org/gnome/shell/extensions/window-thumbnails/{{ line_item.key }}" value="{{ line_item.value }}"
-      with_items:
+      community.general.dconf: key="/org/gnome/shell/extensions/window-thumbnails/{{ line_item.key }}" value="{{ line_item.value }}"
+      loop:
         - { key: enable-shortcut, value: "true" }
         - { key: ctrl-prim-btn-action, value: "0" }
         - { key: ctrl-scroll-action, value: "0" }
@@ -536,16 +536,16 @@
         loop_var: line_item
 
     - name: Disabling dock-panel...
-      dconf: key="/org/gnome/shell/extensions/dash-to-dock" value="true"
+      community.general.dconf: key="/org/gnome/shell/extensions/dash-to-dock" value="true"
 
     - name: Configuring weather location...
-      dconf: key="/org/gnome/shell/weather/locations" value="[<(uint32 2, <('Paris, France', '', false, [(0.85321683829071748, 0.040313557183657346)], [(0.8528842336256599, 0.040724343395436846)])>)>]"
+      community.general.dconf: key="/org/gnome/shell/weather/locations" value="[<(uint32 2, <('Paris, France', '', false, [(0.85321683829071748, 0.040313557183657346)], [(0.8528842336256599, 0.040724343395436846)])>)>]"
 
     - name: Disabling IBus key...
-      dconf: key="/org/freedesktop/ibus/panel/emoji/hotkey" value="@as []"
+      community.general.dconf: key="/org/freedesktop/ibus/panel/emoji/hotkey" value="@as []"
 
     - name: Disabling useless builtin keyboard shortcuts...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: "{{ ks_item }}"
       loop:
@@ -636,111 +636,111 @@
         loop_var: ks_item
 
     - name: Setting Up shortcuts (1/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: home
         binding: <Super>e
 
     - name: Setting Up shortcuts (2/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: control-center
         binding: <Super>i
 
     - name: Setting Up shortcuts (3/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: panel-run-dialog
         binding: <Super>r
 
     - name: Setting Up shortcuts (4/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: Ajustements
         command: /usr/bin/gnome-tweaks
         binding: <Super>u
 
     - name: Setting Up shortcuts (5/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: Capture
         command: /usr/bin/flameshot gui
         binding: Print
 
     - name: Setting Up shortcuts (6/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: Nothing
         binding: <Super>q
 
     - name: Setting Up shortcuts (7/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: show-desktop
         binding: <Super>d
 
     - name: Setting Up shortcuts (8/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         name: Terminator
         command: /usr/bin/terminator
         binding: <Primary><Alt>t
 
     - name: Setting Up shortcuts (9/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: close
         binding: <Alt>F4
 
     - name: Setting Up shortcuts (10/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: minimize
         binding: <Super>Down
 
     - name: Setting Up shortcuts (11/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: maximize
         binding: <Super>Up
 
     - name: Setting Up shortcuts (12/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: switch-windows
         binding: <Alt>Tab
 
     - name: Setting Up shortcuts (13/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: switch-windows-backward
         binding: <Shift><Alt>Tab
 
     - name: Setting Up shortcuts (14/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: toggle-tiled-left
         binding: <Super>Left
 
     - name: Setting Up shortcuts (15/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: toggle-tiled-right
         binding: <Super>Right
 
     - name: Setting Up shortcuts (16/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: pop-monitor-left
         binding: <Shift><Super>Left
 
     - name: Setting Up shortcuts (17/17)...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: pop-monitor-right
         binding: <Shift><Super>Right
 
     - name: Re-Disabling useless builtin keyboard shortcuts...
-      keyboard_shortcuts:
+      jaybeede.linux_desktop.keyboard_shortcuts:
         dynamic: true
         name: "{{ ks_item }}"
       loop:
@@ -749,7 +749,7 @@
       loop_control:
         loop_var: ks_item
 
-  become: yes
+  become: true
   become_user: "{{ user }}"
   vars:
     dashtopanel: "{{ lookup('file', '{{ role_path }}/files/dash-to-panel.json') | from_json | jaybeede.linux_desktop.json2variant }}"

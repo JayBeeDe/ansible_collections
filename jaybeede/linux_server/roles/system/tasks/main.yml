@@ -5,72 +5,73 @@
         name: "{{ ansible_host }}"
 
     - name: Setting hosts file
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/hosts.tpl"
         dest: /etc/hosts
         mode: "0644"
         owner: "root"
         group: "root"
-        force: yes
+        force: true
 
     - name: "Configuring system network..."
-      nmcli:
+      community.general.nmcli:
         type: ethernet
         conn_name: "net-{{ network_interface }}"
         ifname: "{{ network_interface }}"
         dns4:
           - "{{ network_dns }}"
-        autoconnect: yes
+        autoconnect: true
         state: present
       when: inventory_hostname not in groups["edge"]
 
     - name: "Configuring sshd..."
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/sshd_config.tpl"
         dest: /etc/ssh/sshd_config
         mode: "0644"
         owner: "root"
         group: "root"
-        force: yes
+        force: true
       notify: Restart sshd
 
     - name: "Configuring firewalld..."
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/firewalld.xml.tpl"
         dest: /etc/firewalld/zones/public.xml
         mode: "0644"
         owner: "root"
         group: "root"
-        force: yes
+        force: true
       notify: Restart firewalld
 
     - name: "Configuring IPv6..."
-      sysctl:
+      ansible.posix.sysctl:
         name: net.ipv6.conf.all.disable_ipv6
         state: absent
       when: ipv6_flag == 1
 
     - name: "Masking ctrl-alt-del.target..."
-      systemd:
+      ansible.builtin.systemd:
         name: "ctrl-alt-del.target"
-        enabled: no
-        masked: yes
-        daemon_reload: yes
+        enabled: false
+        masked: true
+        daemon_reload: true
 
     - name: "Configuring motd..."
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/motd-{{ host_item | lower }}.txt"
         dest: /etc/motd
         mode: "0755"
         owner: "root"
         group: "root"
-      with_items: "{{ ansible_host }}"
+      loop:
+        - "{{ ansible_host }}"
       loop_control:
         loop_var: host_item
-      ignore_errors: yes
+      ignore_errors: true
 
     - name: "Configuring ssh..."
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/ssh-config.tpl"
         dest: "{{ home }}/.ssh/config"
         mode: "0664"
@@ -78,7 +79,7 @@
         group: "{{ user }}"
 
     - name: "Configuring aliases (1/2)..."
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/bash_aliases.tpl"
         dest: "{{ line_item.home }}/.bash_aliases"
         mode: "0755"
@@ -88,26 +89,26 @@
         variable_end_string: "%]" # because script contains default character
         comment_start_string: "{=" # because script contains default character
         comment_end_string: "=}" # because script contains default character
-      with_items:
+      loop:
         - { home: "/root", user: "root" }
         - { home: "{{ home }}", user: "{{ user }}" }
       loop_control:
         loop_var: line_item
 
     - name: "Configuring aliases (2/2)..."
-      lineinfile:
+      ansible.builtin.lineinfile:
         path: "{{ home_item }}/.bashrc"
         state: present
         regexp: ^(\s*)(.|source)( ~/.bash_aliases)(\s*)$
         line: ". ~/.bash_aliases"
-        backup: no
-      with_items:
+        backup: false
+      loop:
         - /root
         - "{{ home }}"
       loop_control:
         loop_var: home_item
 
-  become: yes
+  become: true
   become_user: "root"
   environment:
     PWD: ""
