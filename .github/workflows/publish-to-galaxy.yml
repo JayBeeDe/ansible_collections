@@ -22,6 +22,9 @@ jobs:
         uses: actions/checkout@v2
         with:
           fetch-depth: 0
+      - name: Import tag signing key
+        if: github.ref_type == 'tag'
+        run: curl -fsSL https://github.com/JayBeeDe.gpg | gpg --batch --import
       - name: Check tag
         run: |
           set -euo pipefail
@@ -29,7 +32,7 @@ jobs:
           TAG="${GITHUB_REF##*/}"
           if [ "$GITHUB_REF_TYPE" == "branch" ]; then
             TAG="linux_server_v0.0.1"
-          elif !git tag -v "$TAG" > /dev/null 2>&1; then
+          elif ! git tag -v "$TAG" > /dev/null 2>&1; then
             echo "::error::Tag '$TAG' is not signed or could not be verified."
             exit 1
           fi
