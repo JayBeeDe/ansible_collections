@@ -3,28 +3,28 @@
     # icons
 
     - name: "Configuring remmina icon..."
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/windows.png"
         dest: "{{ home }}/.local/share/icons/windows.png"
         mode: "0644"
         owner: "{{ user }}"
         group: "{{ user }}"
     - name: "Configuring MotionBox icon..."
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/motionbox.png"
         dest: "{{ home }}/.local/share/icons/motionbox.png"
         mode: "0644"
         owner: "{{ user }}"
         group: "{{ user }}"
     - name: "Configuring pCloudDrive icon..."
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/pCloudDrive.png"
         dest: "{{ home }}/.local/share/icons/pCloudDrive.png"
         mode: "0644"
         owner: "{{ user }}"
         group: "{{ user }}"
     - name: "Configuring Joplin icon..."
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/joplin.png"
         dest: "{{ home }}/.local/share/icons/joplin.png"
         mode: "0644"
@@ -34,14 +34,14 @@
     # gnome
 
     - name: "Configuring arc-menu shortcuts..."
-      dconf: key="/org/gnome/shell/extensions/arcmenu/pinned-app-list" value="['Navigateur Web Firefox', 'firefox', 'firefox.desktop', 'Messagerie et agenda d’Evolution', '', 'org.gnome.Evolution.desktop', 'Element', 'element-desktop', 'element-desktop.desktop', 'KeePassXC', '', 'org.keepassxc.KeePassXC.desktop', 'Joplin', '{{ home }}/.local/share/icons/joplin.png', 'Joplin.desktop', 'Visual Studio Code', '', 'code.desktop', 'Numériseur de documents', 'org.gnome.SimpleScan', 'simple-scan.desktop', 'Krita', '', 'org.kde.krita.desktop', 'draw.io', '', 'drawio_drawio.desktop', 'VLC media player', 'vlc', 'vlc.desktop', 'MotionBox', '{{ home }}/.local/share/icons/motionbox.png', 'MotionBox.desktop', 'EasyEffects', '', 'com.github.wwmm.easyeffects.desktop', 'Windows', '{{ home }}/.local/share/icons/windows.png', 'connectWindows.desktop']"
+      community.general.dconf: key="/org/gnome/shell/extensions/arcmenu/pinned-app-list" value="['Navigateur Web Firefox', 'firefox', 'firefox.desktop', 'Messagerie et agenda d’Evolution', '', 'org.gnome.Evolution.desktop', 'Element', 'element-desktop', 'element-desktop.desktop', 'KeePassXC', '', 'org.keepassxc.KeePassXC.desktop', 'Joplin', '{{ home }}/.local/share/icons/joplin.png', 'Joplin.desktop', 'Visual Studio Code', '', 'code.desktop', 'Numériseur de documents', 'org.gnome.SimpleScan', 'simple-scan.desktop', 'Krita', '', 'org.kde.krita.desktop', 'draw.io', '', 'drawio_drawio.desktop', 'VLC media player', 'vlc', 'vlc.desktop', 'MotionBox', '{{ home }}/.local/share/icons/motionbox.png', 'MotionBox.desktop', 'EasyEffects', '', 'com.github.wwmm.easyeffects.desktop', 'Windows', '{{ home }}/.local/share/icons/windows.png', 'connectWindows.desktop']"
     - name: "Configuring gnome bookmarks..."
-      dconf: key="/org/gnome/shell/favorite-apps" value="['firefox.desktop', 'nemo.desktop', 'code.desktop', 'simple-scan.desktop', 'org.kde.krita.desktop', 'drawio_drawio.desktop', 'vlc.desktop', 'MotionBox.desktop', 'com.github.wwmm.easyeffects.desktop', 'connectWindows.desktop']"
+      community.general.dconf: key="/org/gnome/shell/favorite-apps" value="['firefox.desktop', 'nemo.desktop', 'code.desktop', 'simple-scan.desktop', 'org.kde.krita.desktop', 'drawio_drawio.desktop', 'vlc.desktop', 'MotionBox.desktop', 'com.github.wwmm.easyeffects.desktop', 'connectWindows.desktop']"
 
     # user applications
 
     - name: "Configuring Joplin application shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: Joplin
         freedesktop_Icon: "{{ home }}/.local/share/icons/joplin.png"
         freedesktop_StartupWMClass: joplin
@@ -49,7 +49,7 @@
         location: "{{ home }}/.local/share/applications/Joplin.desktop"
 
     - name: "Configuring vscode application shortcut (1/3)..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: Visual Studio Code
         freedesktop_Icon: vscode
         freedesktop_Actions: new-empty-window;new-from-selector;
@@ -57,7 +57,7 @@
         location: "{{ home }}/.local/share/applications/code.desktop"
 
     - name: "Configuring vscode application shortcut (2/3)..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         head: Desktop Action new-empty-window
         freedesktop_Name: New Empty Window
         freedesktop_Icon: vscode
@@ -65,7 +65,7 @@
         location: "{{ home }}/.local/share/applications/code.desktop"
 
     - name: "Configuring vscode application shortcut (3/3)..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         head: Desktop Action new-from-selector
         freedesktop_Name: New From Selector
         freedesktop_Icon: vscode
@@ -73,14 +73,14 @@
         location: "{{ home }}/.local/share/applications/code.desktop"
 
     - name: "Configuring MotionBox application shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: MotionBox
         freedesktop_Icon: "{{ home }}/.local/share/icons/motionbox.png"
         target: 'bash -c "export LD_LIBRARY_PATH=/opt/MotionBox; export QT_PLUGIN_PATH=/opt/MotionBox; /opt/MotionBox/MotionBox"'
         location: "{{ home }}/.local/share/applications/MotionBox.desktop"
 
     - name: "Configuring connectWindows application shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: Windows
         freedesktop_Comment: "Connect to Ms Windows"
         freedesktop_Icon: "{{ home }}/.local/share/icons/windows.png"
@@ -91,32 +91,32 @@
     # desktop shortcuts
 
     - name: "Configuring evolution desktop shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: Evolution
         freedesktop_Icon: "org.gnome.Evolution"
         target: 'bash -c ''for item in $(ps aux | grep evolution | grep -v grep | sed -r "s:^(\\S+\\s+)(\\S+)(.*)$:\\2:g"); do kill -9 $item; done; sleep 10; flatpak run org.gnome.Evolution 2>/dev/null & pid=$!; sleep 5; for item in $(xdotool search --pid $pid); do xdotool windowminimize $item; done'''
         location: "$DIRECTORY_DESKTOP/evolution.desktop"
     - name: "Configuring element desktop shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         source: "/usr/share/applications/element-desktop.desktop"
         target: 'bash -c ''for item in $(ps aux | grep element-desktop | grep -v grep | sed -r "s:^(\\S+\\s+)(\\S+)(.*)$:\\2:g"); do kill -9 $item; done; sleep 5; element-desktop 2>/dev/null'''
         location: "$DIRECTORY_DESKTOP/element.desktop"
     - name: "Configuring Joplin desktop shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: Joplin
         freedesktop_Icon: "{{ home }}/.local/share/icons/joplin.png"
         freedesktop_StartupWMClass: joplin
         target: 'bash -c ''for item in $(ps aux | grep joplin | grep -v grep | sed -r "s:^(\\S+\\s+)(\\S+)(.*)$:\\2:g"); do kill -9 $item; done; sleep 2; /opt/Joplin/Joplin --disable-gpu --ozone-platform=x11'''
         location: "$DIRECTORY_DESKTOP/joplin.desktop"
     - name: "Configuring pCloudDrive desktop shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: pCloudDrive
         freedesktop_Icon: "{{ home }}/.local/share/icons/pCloudDrive.png"
         target: 'bash -c ''for item in $(ps aux | grep pCloud | grep -v grep | sed -r "s:^(\\S+\\s+)(\\S+)(.*)$:\\2:g"); do kill -9 $item; done; rmdir $HOME/pCloudDrive/ || true; sleep 10; /opt/pCloud/pCloudDrive 2>>/var/log/pcloud.log >> /var/log/pcloud.log'''
         location: "$DIRECTORY_DESKTOP/pCloudDrive.desktop"
     # It's important to grep pCloud rather than pCloudDrive in order to kill items such as: /tmp/.mount_pCloudXXXXXX/pcloud --type=zygote --no-sandbox
     - name: "Configuring keepassxc desktop shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         source: "/usr/share/applications/org.keepassxc.KeePassXC.desktop"
         target: 'bash -H -c ''export LC_TIME="{{ language }}_{{ country }}.UTF-8"; for item in $(ps aux | grep keepassx | grep -v grep | sed -r "s:^(\\S+\\s+)(\\S+)(.*)$:\\2:g"); do kill -9 $item; done; sleep 5; keepassxc "{{ kdbx_path }}" --keyfile "{{ key_path }}" 2>/dev/null & pid=$!; sleep 5; for item in $(xdotool search --pid $pid); do xdotool windowminimize $item; done & disown;'''
         location: "$DIRECTORY_DESKTOP/keepassxc.desktop"
@@ -124,42 +124,42 @@
     # Auto start
 
     - name: "Configuring nemo autostart shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         source: "/usr/share/applications/nemo-autostart.desktop"
         target: "nemo-desktop"
         location: "{{ home }}/.config/autostart/nemo-autostart.desktop"
     - name: "Configuring evolution autostart shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: Evolution
         target: 'bash -c "flatpak run org.gnome.Evolution 2>/dev/null & pid=$!; sleep 5; for item in $(xdotool search --pid $pid); do xdotool windowminimize $item; done"'
         location: "{{ home }}/.config/autostart/evolution.desktop"
     - name: "Configuring element autostart shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: Element
         target: 'bash -c "sleep 3; element-desktop 2>/dev/null"'
         location: "{{ home }}/.config/autostart/element.desktop"
     - name: "Configuring Joplin autostart shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: Joplin
         freedesktop_Icon: "{{ home }}/.local/share/icons/joplin.png"
         freedesktop_StartupWMClass: joplin
         target: 'bash -c "sleep 5; /opt/Joplin/Joplin --disable-gpu --ozone-platform=x11"'
         location: "{{ home }}/.config/autostart/joplin.desktop"
     - name: "Configuring conky autostart shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: Conky
         target: 'bash -c "sleep 7; cd $HOME/.config/conky/default; conky --config=default.conf --alignment=top_right -x 5 --daemonize"'
         location: "{{ home }}/.config/autostart/conky.desktop"
     - name: "Configuring pCloudDrive autostart shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: pCloudDrive
         target: 'bash -c "rmdir $HOME/pCloudDrive/ || true; sleep 8; /opt/pCloud/pCloudDrive 2>>/var/log/pcloud.log >> /var/log/pcloud.log"'
         location: "{{ home }}/.config/autostart/pCloudDrive.desktop"
     - name: "Configuring keepassxc autostart shortcut..."
-      desktop_launchers:
+      jaybeede.linux_desktop.desktop_launchers:
         freedesktop_Name: KeepassXC
         target: 'bash -c "export LC_TIME="{{ language }}_{{ country }}.UTF-8"; keepassxc "{{ kdbx_path }}" --keyfile "{{ key_path }}" 2>/dev/null & pid=$!; sleep 10; for item in $(xdotool search --pid $pid); do xdotool windowminimize $item; done & disown;"'
         location: "{{ home }}/.config/autostart/keepassxc.desktop"
 
-  become: yes
+  become: true
   become_user: "{{ user }}"

@@ -1,15 +1,15 @@
 ---
 - block:
-    - apt: name=aptitude state=present
+    - ansible.builtin.apt: name=aptitude state=present
 
     - name: "install system updates for debian systems (1/2)"
-      apt: update_cache=yes cache_valid_time=3600
+      ansible.builtin.apt: update_cache=yes cache_valid_time=3600
 
     - name: "install system updates for debian systems (2/2)"
-      apt: upgrade=safe
+      ansible.builtin.apt: upgrade=safe
 
     - name: "Install some system tools..."
-      apt:
+      ansible.builtin.apt:
         pkg:
           - ansible
           - certbot
@@ -33,7 +33,7 @@
           - units
 
     - name: "Install some system dependencies..." # matrix-commander dependencies
-      apt:
+      ansible.builtin.apt:
         pkg:
           - libffi-dev
           - libgdbm-dev
@@ -48,7 +48,7 @@
       when: commander_store_dir is defined
 
     - name: "Install Python packages"
-      pip:
+      ansible.builtin.pip:
         name: "{{ pip_item }}"
         executable: pip3
       loop:
@@ -58,23 +58,23 @@
       when: commander_store_dir is defined
 
     - name: "Logical evaluation..."
-      stat:
+      ansible.builtin.stat:
         path: "/etc/apt/sources.list.d/docker.list"
       register: f
 
     - name: "Adding Docker Repo key"
-      apt_key:
+      ansible.builtin.apt_key:
         url: https://download.docker.com/linux/debian/gpg
         state: present
       when: not f.stat.exists and inventory_hostname in groups["docker"]
 
     - name: "Configuring Docker Repo"
-      apt_repository:
+      ansible.builtin.apt_repository:
         repo: "deb [arch=amd64] https://download.docker.com/linux/debian {{ ansible_distribution_release }} stable"
       when: not f.stat.exists and inventory_hostname in groups["docker"]
 
     - name: "Install Docker..."
-      apt:
+      ansible.builtin.apt:
         pkg:
           - containerd.io
           - docker-ce
@@ -84,7 +84,7 @@
       when: inventory_hostname in groups["docker"]
 
     - name: "Install dependencies for edge..."
-      apt:
+      ansible.builtin.apt:
         pkg:
           - nfs-kernel-server
           - resolvconf
@@ -93,7 +93,7 @@
       when: inventory_hostname in groups["edge"]
 
     - name: "Install locate package..."
-      apt:
+      ansible.builtin.apt:
         pkg: locate
       notify: Run updatedb
 
@@ -104,19 +104,19 @@
       when: locale !="en_US"
 
     - name: "Logical evaluation..."
-      shell: "localectl status | grep LANG={{ locale }}.UTF-8 | cat"
+      ansible.builtin.shell: "localectl status | grep LANG={{ locale }}.UTF-8 | cat"
       when: locale !="en_US"
       register: lcl
       changed_when: false
 
     - name: "Configure Regional language (2/2)"
-      command: localectl set-locale {{ locale }}.UTF-8
+      ansible.builtin.command: localectl set-locale {{ locale }}.UTF-8
       when: locale !="en_US"
       changed_when: lcl.stdout == ""
 
     - name: "Remove dependencies that are no longer required"
-      apt:
-        autoremove: yes
+      ansible.builtin.apt:
+        autoremove: true
 
-  become: yes
+  become: true
   become_user: "root"

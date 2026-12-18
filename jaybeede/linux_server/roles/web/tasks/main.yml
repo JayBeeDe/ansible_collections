@@ -4,7 +4,7 @@
       ansible.builtin.file:
         path: "{{ mnt_path }}/{{ item }}"
         state: directory
-        recurse: yes
+        recurse: true
         mode: "0755"
       loop:
         - blog-db-init-mnt
@@ -35,7 +35,7 @@
     # related to db init <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
     - name: Logical evaluation...
-      set_fact:
+      ansible.builtin.set_fact:
         init_mnts:
           - blog-db
           - virtual-desktop-db
@@ -44,31 +44,29 @@
           - matrix-db
 
     - name: "Resetting all init mnt..."
-      shell: rm -fr "{{ mnt_path }}/{{ item }}-init-mnt/"*
-      with_items:
-        - "{{ init_mnts }}"
+      ansible.builtin.shell: rm -fr "{{ mnt_path }}/{{ item }}-init-mnt/"*
+      loop: "{{ init_mnts }}"
 
     - name: Resetting init mnt (1/2)...
-      find:
+      ansible.builtin.find:
         paths: "{{ ini_path }}/{{ item }}/"
       register: "output"
-      with_items:
-        - "{{ init_mnts }}"
+      loop: "{{ init_mnts }}"
 
     - name: Logical evaluation...
-      set_fact:
+      ansible.builtin.set_fact:
         resetPaths: "{{ resetPaths | combine({item.item: item.files[0].path}) }}"
-      with_items: "{{ output.results }}"
+      loop: "{{ output.results }}"
       when: item.files[0].path is defined
 
     - name: The following file(s) is/are going to be used to reset database(s)
-      debug:
+      ansible.builtin.debug:
         var: resetPaths
       when: resetPaths | length > 0
 
     - name: Resetting init mnt (2/2)...
-      copy:
-        remote_src: yes
+      ansible.builtin.copy:
+        remote_src: true
         src: "{{ item.value }}"
         dest: "{{ mnt_path }}/{{ item.key }}-init-mnt/init.sql"
       with_dict: "{{ resetPaths }}"
@@ -78,16 +76,16 @@
 
     - name: Running blog-db
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: blog-db
         image: mysql:5.7
-        interactive: yes
+        interactive: true
         name: blog-db
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         volumes:
           - "{{ mnt_path }}/blog-db-init-mnt:/docker-entrypoint-initdb.d"
           - blog-db-vol:/var/lib/mysql
@@ -99,23 +97,23 @@
       when: resetPaths['blog-db'] is defined
 
     - name: "Preparing blog-ui uploads..."
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/blog-ui/uploads/"
         dest: "{{ vol_path }}/blog-ui-uploads-vol/_data"
-        directory_mode: yes
+        directory_mode: true
 
     - name: Running blog-ui
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: blog-ui
         image: wordpress
-        interactive: yes
+        interactive: true
         name: blog-ui
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         volumes:
           - blog-ui-uploads-vol:/var/www/html/wp-content/uploads
         links:
@@ -149,7 +147,7 @@
         user: www-data
         container: blog-ui
         command: /bin/sh -c "wp --allow-root --path='/var/www/html' theme is-installed {{ item }} && wp --allow-root --path='/var/www/html' theme delete {{ item }}"
-      with_items:
+      loop:
         - twentytwentytwo
         - twentytwentythree
 
@@ -158,7 +156,7 @@
         user: www-data
         container: blog-ui
         command: /bin/sh -c "( wp --path='/var/www/html' plugin is-installed {{ item }} && wp --allow-root --path='/var/www/html' plugin update {{ item }} || wp --allow-root --path='/var/www/html' plugin install {{ item }} ); wp --allow-root --path='/var/www/html' plugin is-active {{ item }} || wp --allow-root --path='/var/www/html' plugin activate {{ item }}"
-      with_items:
+      loop:
         - add-from-server
         - akismet
         - google-sitemap-generator
@@ -166,16 +164,16 @@
 
     - name: Running virtual-desktop-db
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: virtual-desktop-db
         image: mysql:5.7
-        interactive: yes
+        interactive: true
         name: virtual-desktop-db
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         volumes:
           - "{{ mnt_path }}/virtual-desktop-db-init-mnt:/docker-entrypoint-initdb.d"
           - virtual-desktop-db-vol:/var/lib/mysql
@@ -188,29 +186,29 @@
 
     - name: Running virtual-desktop-gtw
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: virtual-desktop-gtw
         image: guacamole/guacd
-        interactive: yes
+        interactive: true
         name: virtual-desktop-gtw
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
 
     - name: Running virtual-desktop-ui
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: virtual-desktop-ui
         image: guacamole/guacamole
-        interactive: yes
+        interactive: true
         name: virtual-desktop-ui
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         links:
           - virtual-desktop-db:mysql
           - virtual-desktop-gtw:guacd
@@ -228,16 +226,16 @@
 
     - name: Running limesurvey-db
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: limesurvey-db
         image: mysql:5.7
-        interactive: yes
+        interactive: true
         name: limesurvey-db
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         volumes:
           - "{{ mnt_path }}/limesurvey-db-init-mnt:/docker-entrypoint-initdb.d"
           - limesurvey-db-vol:/var/lib/mysql
@@ -250,16 +248,16 @@
 
     - name: Running limesurvey-ui
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: limesurvey-ui
         image: jbd92/limesurvey:stable
-        interactive: yes
+        interactive: true
         name: limesurvey-ui
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         links:
           - limesurvey-db:mysql
         volumes:
@@ -276,16 +274,16 @@
 
     - name: Running jawanndenn-ui
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: jawanndenn-ui
         image: ghcr.io/jaybeede/jawanndenn:latest
-        interactive: yes
+        interactive: true
         name: jawanndenn-ui
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         volumes:
           - jawanndenn-ui-vol:/data
         env:
@@ -293,16 +291,16 @@
 
     - name: Running etherpad-db
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: etherpad-db
         image: mysql:5.7
-        interactive: yes
+        interactive: true
         name: etherpad-db
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         volumes:
           - "{{ mnt_path }}/etherpad-db-init-mnt:/docker-entrypoint-initdb.d"
           - etherpad-db-vol:/var/lib/mysql
@@ -314,24 +312,24 @@
       when: resetPaths['etherpad-db'] is defined
 
     - name: Pre-Configuring Etherpad...
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/etherpad-ui/settings.jsonc"
         dest: "{{ mnt_path }}/etherpad-ui-mnt/settings.json"
         mode: "0755"
-        force: no
+        force: false
 
     - name: Running etherpad-ui
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: etherpad-ui
         image: etherpad/etherpad
-        interactive: yes
+        interactive: true
         name: etherpad-ui
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         links:
           - etherpad-db:mysql
         volumes:
@@ -374,7 +372,7 @@
       register: result
 
     - name: Print stderr lines
-      debug:
+      ansible.builtin.debug:
         var: result
 
     - name: Restarting Etherpad...
@@ -392,16 +390,16 @@
 
     - name: Running matrix-db
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: matrix-db
         image: postgres:14
-        interactive: yes
+        interactive: true
         name: matrix-db
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         networks:
           - name: matrix_net
             ipv4_address: 10.10.10.2
@@ -416,24 +414,24 @@
       when: resetPaths['matrix-db'] is defined
 
     - name: Pre-Configuring Matrix...
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/matrix-ui/element.json.tpl"
         dest: "{{ mnt_path }}/matrix-ui-mnt/element.json"
         mode: "0755"
-        force: yes
+        force: true
 
     - name: Running matrix-ui
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: matrix-ui
         image: vectorim/element-web:latest
-        interactive: yes
+        interactive: true
         name: matrix-ui
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         links:
           - matrix-db:postgres
         volumes:
@@ -444,38 +442,38 @@
           - name: bridge
 
     - name: Pre-Configuring Matrix (1/3)...
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/matrix-gtw/synapse.yaml.tpl"
         dest: "{{ mnt_path }}/matrix-gtw-mnt/synapse.yaml"
         mode: "0755"
-        force: yes
+        force: true
 
     - name: Pre-Configuring Matrix (2/3)...
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/matrix-gtw/mautrix-telegram-registration.yaml.tpl"
         dest: "{{ mnt_path }}/matrix-gtw-mnt/mautrix-telegram-registration.yaml"
         mode: "0755"
-        force: yes
+        force: true
 
     - name: Pre-Configuring Matrix (3/3)...
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/matrix-gtw/mautrix-whatsapp-registration.yaml.tpl"
         dest: "{{ mnt_path }}/matrix-gtw-mnt/mautrix-whatsapp-registration.yaml"
         mode: "0755"
-        force: yes
+        force: true
 
     - name: Running matrix-gtw
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: matrix-gtw
         image: matrixdotorg/synapse:latest
-        interactive: yes
+        interactive: true
         name: matrix-gtw
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         links:
           - matrix-db:postgres
           - matrix-telegram-bridge:telegram
@@ -496,16 +494,16 @@
 
     - name: Running matrix-proxy
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: matrix-proxy
         image: ghcr.io/matrix-org/sliding-sync:latest
-        interactive: yes
+        interactive: true
         name: matrix-proxy
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         links:
           - matrix-db:postgres
         env:
@@ -519,31 +517,31 @@
           - name: bridge
 
     - name: Pre-Configuring Telegram Bridge (1/2)...
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/matrix-telegram-bridge/telegram.yaml.tpl"
         dest: "{{ vol_path }}/matrix-telegram-bridge-vol/_data/config.yaml"
         mode: "0755"
-        force: yes
+        force: true
 
     - name: Pre-Configuring Telegram Bridge (2/2)...
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/matrix-gtw/mautrix-telegram-registration.yaml.tpl"
         dest: "{{ vol_path }}/matrix-telegram-bridge-vol/_data/registration.yaml"
         mode: "0755"
-        force: yes
+        force: true
 
     - name: Running Telegram Bridge
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: matrix-telegram-bridge
         image: dock.mau.dev/mautrix/telegram
-        interactive: yes
+        interactive: true
         name: matrix-telegram-bridge
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         links:
           - matrix-gtw:synapse
         volumes:
@@ -553,31 +551,31 @@
             ipv4_address: 10.10.10.6
 
     - name: Pre-Configuring Whatsapp Bridge (1/2)...
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/matrix-whatsapp-bridge/whatsapp.yaml.tpl"
         dest: "{{ vol_path }}/matrix-whatsapp-bridge-vol/_data/config.yaml"
         mode: "0755"
-        force: yes
+        force: true
 
     - name: Pre-Configuring Whatsapp Bridge (2/2)...
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/matrix-gtw/mautrix-whatsapp-registration.yaml.tpl"
         dest: "{{ vol_path }}/matrix-whatsapp-bridge-vol/_data/registration.yaml"
         mode: "0755"
-        force: yes
+        force: true
 
     - name: Running Whatsapp Bridge
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: matrix-whatsapp-bridge
         image: dock.mau.dev/mautrix/whatsapp
-        interactive: yes
+        interactive: true
         name: matrix-whatsapp-bridge
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         links:
           - matrix-gtw:synapse
         volumes:
@@ -587,76 +585,76 @@
             ipv4_address: 10.10.10.7
 
     - name: "Configuring SSL for web-proxy..."
-      shell: "rsync -avr --copy-unsafe-links /etc/letsencrypt/live {{ vol_path }}/web-proxy-conf-vol/_data/ssl"
+      ansible.builtin.shell: "rsync -avr --copy-unsafe-links /etc/letsencrypt/live {{ vol_path }}/web-proxy-conf-vol/_data/ssl"
       when: use_https
 
     - name: "Create /etc/letsencrypt/conf dir"
       ansible.builtin.file:
         path: "/etc/letsencrypt/conf"
         state: directory
-        recurse: yes
+        recurse: true
         mode: "0755"
 
     - name: "Configuring web-proxy for production..."
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/web-proxy/nginx.conf.tpl"
         dest: "{{ vol_path }}/web-proxy-conf-vol/_data/nginx.conf"
         mode: "0755"
         owner: "root"
         group: "root"
-        force: yes
+        force: true
       vars:
         acmechallenge_flag: false
         https_flag: "{{ use_https }}"
 
     - name: "Configuring web-proxy for {{ 'HTTPS' if use_https else 'HTTP' }} mode..."
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/web-proxy/nginx.conf.tpl"
         dest: "/etc/letsencrypt/conf/nginx-{{ 'https' if use_https else 'http' }}.conf"
         mode: "0755"
         owner: "root"
         group: "root"
-        force: yes
+        force: true
       vars:
         acmechallenge_flag: false
         https_flag: "{{ use_https }}"
 
     - name: "Configuring web-proxy for temporary HTTP mode during ACME Challenge..."
-      template:
+      ansible.builtin.template:
         src: "{{ role_path }}/files/web-proxy/nginx.conf.tpl"
         dest: "/etc/letsencrypt/conf/nginx-http.conf"
         mode: "0755"
         owner: "root"
         group: "root"
-        force: yes
+        force: true
       when: use_https
       vars:
         acmechallenge_flag: true
         https_flag: false
 
     - name: Logical evaluation...
-      set_fact:
+      ansible.builtin.set_fact:
         proxy_ports:
           - 80:80
           - 8448:8448
 
     - name: Logical evaluation...
-      set_fact:
+      ansible.builtin.set_fact:
         proxy_ports: "{{ proxy_ports + ['443:443'] }}"
       when: use_https
 
     - name: Running web-proxy
       community.docker.docker_container:
-        detach: yes
+        detach: true
         hostname: web-proxy
         image: nginx:1.15.5
-        interactive: yes
+        interactive: true
         name: web-proxy
-        recreate: yes
+        recreate: true
         restart_policy: always
-        restart: yes
+        restart: true
         state: started
-        tty: yes
+        tty: true
         links:
           - "blog-ui:blog-ui"
           - "virtual-desktop-ui:virtual-desktop-ui"
@@ -671,7 +669,7 @@
           - web-proxy-conf-vol:/etc/nginx
           - web-proxy-vol:/var/www/html
 
-  become: yes
+  become: true
   become_user: "root"
   vars:
     resetPaths: {}

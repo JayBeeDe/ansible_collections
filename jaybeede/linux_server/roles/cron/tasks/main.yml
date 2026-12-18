@@ -1,17 +1,17 @@
 ---
 - block:
     - name: Creating lib scripts directory....
-      file:
+      ansible.builtin.file:
         path: "{{ lib_path }}"
         state: directory
     - name: Installing PyKeePass Wrapper...
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/kdbxQuery.py"
         dest: "{{ lib_path }}/kdbxQuery.py"
         mode: "0755"
     - name: Saving telegram token to kdbx...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /others/telegram
@@ -19,7 +19,7 @@
         password: "{{ telegram_token }}"
     - name: Saving matrix token to kdbx (1/2)...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /others/matrix
@@ -28,7 +28,7 @@
         url: "{{ matrix_homeserver }}" # note that the "store" is still needed for matrix-commander...
     - name: Saving matrix token to kdbx (2/2)...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /others/matrix2
@@ -36,7 +36,7 @@
         password: "{{ matrix_deviceid }}"
     - name: Saving blog-db password to kdbx...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /databases/blog-db/blog_db
@@ -45,7 +45,7 @@
         url: "mysql://blog-db/blog_db"
     - name: Saving virtual-desktop-db password to kdbx...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /databases/virtual-desktop-db/guacamole_db
@@ -54,7 +54,7 @@
         url: "mysql://virtual-desktop-db/guacamole_db"
     - name: Saving limesurvey-db password to kdbx...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /databases/limesurvey-db/limesurveydb
@@ -63,7 +63,7 @@
         url: "mysql://limesurvey-db/limesurveydb"
     - name: Saving etherpad-db password to kdbx...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /databases/etherpad-db/etherpaddb
@@ -72,7 +72,7 @@
         url: "mysql://etherpad-db/etherpaddb"
     - name: Saving matrix-db password to kdbx...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /databases/matrix-db/matrixdb
@@ -81,7 +81,7 @@
         url: "postgres://matrix-db/matrixdb"
     - name: Saving syncv3 password to kdbx...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /databases/matrix-db/syncv3
@@ -90,7 +90,7 @@
         url: "postgres://matrix-db/syncv3"
     - name: Saving telegram password to kdbx...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /databases/matrix-db/telegram
@@ -99,7 +99,7 @@
         url: "postgres://matrix-db/telegram"
     - name: Saving whatsapp password to kdbx...
       no_log: true
-      keepass:
+      jaybeede.linux_server.keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
         title: /databases/matrix-db/whatsapp
@@ -109,34 +109,34 @@
     - name: Create daily cron env variables (1/5)
       ansible.builtin.cron:
         name: SHELL
-        env: yes
+        env: true
         job: /bin/bash
     - name: Create daily cron env variables (2/5)
       ansible.builtin.cron:
         name: PATH
-        env: yes
+        env: true
         job: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
     - name: Create daily cron env variables (3/5)
       ansible.builtin.cron:
         name: COMMANDER_STORE_DIR
-        env: yes
+        env: true
         job: "{{ commander_store_dir }}"
     - name: Create daily cron env variables (4/5)
       ansible.builtin.cron:
         name: PYKEEPASS_DATABASE
-        env: yes
+        env: true
         job: "{{ kdbx_path }}"
     - name: Create daily cron env variables (5/5)
       ansible.builtin.cron:
         name: PYKEEPASS_KEYFILE
-        env: yes
+        env: true
         job: "{{ kdbx_key_path }}"
     - name: Creating cron scripts directory....
-      file:
+      ansible.builtin.file:
         path: "{{ cron_path }}"
         state: directory
     - name: Installing Database Backups script...
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/dbBackups.sh"
         dest: "{{ cron_path }}/dbBackups.sh"
         mode: "0700"
@@ -147,7 +147,7 @@
         hour: "21"
         job: "{{ cron_path }}/dbBackups.sh /databases/blog-db/blog_db /databases/virtual-desktop-db/guacamole_db /databases/limesurvey-db/limesurveydb /databases/etherpad-db/etherpaddb /databases/matrix-db/matrixdb /databases/matrix-db/syncv3 /databases/matrix-db/telegram /databases/matrix-db/whatsapp 2>&1 >> /var/log/dbBackups.log"
     - name: Installing Certificate Renewal script...
-      copy:
+      ansible.builtin.copy:
         src: "{{ role_path }}/files/renewCert.sh"
         dest: "{{ cron_path }}/renewCert.sh"
         mode: "0700"
@@ -158,5 +158,5 @@
         hour: "0"
         job: "{{ cron_path }}/renewCert.sh {{ server_domain }} {{ email }} 2>&1 >> /var/log/renewCert.log"
 
-  become: yes
+  become: true
   become_user: "root"

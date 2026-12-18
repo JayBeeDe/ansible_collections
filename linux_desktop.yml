@@ -3,7 +3,7 @@
   collections:
     - jaybeede.linux_desktop
   tasks:
-    - include_role:
+    - ansible.builtin.include_role:
         name: "{{ item }}"
       loop:
         - packages
