@@ -47,7 +47,7 @@ function checkTag() {
         echo "Cannot parse version from tag $GIT_TAG"
         exit 2
     fi
-    if curl -LsS "https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/index/${COLLECTION_NAMESPACE}/${COLLECTION}/versions" | jq -r '.data[].version // empty' | grep -q -P "${COLLECTION_VERSION//./\\.}"; then
+    if curl -LsS "https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/index/${COLLECTION_NAMESPACE}/${COLLECTION}/versions" | jq -r '.data[].version // empty' | grep -q -x -F "$COLLECTION_VERSION"; then
         echo "Version $COLLECTION_VERSION is already published to ansible galaxy $COLLECTION_FQDN"
         exit 2
     fi
@@ -83,7 +83,7 @@ function setVersion() {
 }
 
 function build() {
-    type ansible-galaxy >/dev/null 2>&1 || sudo apt-get install ansible-galaxy
+    type ansible-galaxy >/dev/null 2>&1 || sudo apt-get install -y ansible
     (cd "${GIT_ROOT_PATH}/${COLLECTION_NAMESPACE}/${COLLECTION}" && ansible-galaxy collection build)
     _export PACKAGE_PATH="${GIT_ROOT_PATH}/${COLLECTION_NAMESPACE}/${COLLECTION}/${COLLECTION_NAMESPACE}-${COLLECTION}-${COLLECTION_VERSION}.tar.gz"
     if ! [ -f "$PACKAGE_PATH" ]; then
@@ -103,10 +103,11 @@ function publish() {
 }
 
 function checkPublication() {
-    TTL=5
+    ATTEMPTS=5
+    TTL=$ATTEMPTS
     INTERVAL=30
     while [ $TTL -gt 0 ]; do
-        if curl -LsS "https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/index/${COLLECTION_NAMESPACE}/${COLLECTION}/versions" | jq -r '.data[].version // empty' | grep -q -P "${COLLECTION_VERSION//./\\.}"; then
+        if curl -LsS "https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/index/${COLLECTION_NAMESPACE}/${COLLECTION}/versions" | jq -r '.data[].version // empty' | grep -q -x -F "$COLLECTION_VERSION"; then
             echo "Package version $COLLECTION_VERSION published successfully to ${COLLECTION_NAMESPACE}.${COLLECTION}"
             exit 0
         fi
@@ -114,6 +115,6 @@ function checkPublication() {
         sleep $INTERVAL
         TTL=$((TTL - 1))
     done
-    echo "An error has occured while publishing package ${COLLECTION_NAMESPACE}.${COLLECTION}: version $COLLECTION_VERSION not found after $TTL attempts with an interval of ${INTERVAL}s"
+    echo "An error has occured while publishing package ${COLLECTION_NAMESPACE}.${COLLECTION}: version $COLLECTION_VERSION not found after $ATTEMPTS attempts with an interval of ${INTERVAL}s"
     exit 6
 }
