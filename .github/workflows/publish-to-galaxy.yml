@@ -19,7 +19,7 @@ jobs:
       - name: Install packages (1/2)
         run: sudo apt-get install -y curl git jq yq
       - name: Check out repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
       - name: Import tag signing key
@@ -31,7 +31,7 @@ jobs:
           source "${GITHUB_WORKSPACE}/.github/workflows/ansible_galaxy_libs.sh"
           TAG="${GITHUB_REF##*/}"
           if [ "$GITHUB_REF_TYPE" == "branch" ]; then
-            TAG="linux_server_v0.0.1"
+            TAG="linux_server_v0.0.0-ci" # dry run: build only, never published
           elif ! git tag -v "$TAG" > /dev/null 2>&1; then
             echo "::error::Tag '$TAG' is not signed or could not be verified."
             exit 1
@@ -50,6 +50,7 @@ jobs:
           source "${GITHUB_WORKSPACE}/.github/workflows/ansible_galaxy_libs.sh"
           build
       - name: Publish
+        if: github.ref_type == 'tag'
         env:
           GALAXY_TOKEN: ${{ secrets.GALAXY_TOKEN }}
         run: |
@@ -57,13 +58,14 @@ jobs:
           source "${GITHUB_WORKSPACE}/.github/workflows/ansible_galaxy_libs.sh"
           publish
       - name: Check Publication
+        if: github.ref_type == 'tag'
         run: |
           set -euo pipefail
           source "${GITHUB_WORKSPACE}/.github/workflows/ansible_galaxy_libs.sh"
           checkPublication
       - name: Release
         if: github.ref_type == 'tag'
-        uses: action-pack/github-release@v2
+        uses: action-pack/github-release@d887b892618f95e19985108bfbc0c26833efa505 # v2.09
         with:
           tag: ${{ github.ref }}
           title: "${{ env.COLLECTION }}_v${{ env.COLLECTION_VERSION }}"
