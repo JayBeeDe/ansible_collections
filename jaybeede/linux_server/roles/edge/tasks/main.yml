@@ -6,7 +6,7 @@
         dest: /boot/config_ansible.txt
         owner: root
         group: root
-        mode: 644
+        mode: "0644"
 
     - name: Configuring firmware (2/4)...
       command: diff -q /boot/config_ansible.txt /boot/firmware/config.txt

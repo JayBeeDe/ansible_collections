@@ -8,7 +8,7 @@
       copy:
         src: "{{ role_path }}/files/kdbxQuery.py"
         dest: "{{ lib_path }}/kdbxQuery.py"
-        mode: 755
+        mode: "0755"
     - name: Saving telegram token to kdbx...
       keepass:
         database: "{{ kdbx_path }}"
@@ -128,7 +128,7 @@
       copy:
         src: "{{ role_path }}/files/dbBackups.sh"
         dest: "{{ cron_path }}/dbBackups.sh"
-        mode: 700
+        mode: "0700"
     - name: Create daily cron for Database Backups
       ansible.builtin.cron:
         name: Database Backups
@@ -139,7 +139,7 @@
       copy:
         src: "{{ role_path }}/files/renewCert.sh"
         dest: "{{ cron_path }}/renewCert.sh"
-        mode: 700
+        mode: "0700"
     - name: Create daily cron for Certificate Renewal
       ansible.builtin.cron:
         name: Certificate Renewal

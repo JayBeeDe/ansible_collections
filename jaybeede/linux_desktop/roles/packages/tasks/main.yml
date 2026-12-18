@@ -172,7 +172,7 @@
         dest: /opt/pCloud/pCloudDrive
         owner: "{{ user }}"
         group: "{{ user }}"
-        mode: 777
+        mode: "0755"
       when: not f.stat.exists
 
     - name: Setting correct permissions to /opt/pCloud/pCloudDrive (3/3)...
@@ -196,7 +196,7 @@
         checksum: sha512:https://github.com/laurent22/joplin/releases/download/v3.7.16/Joplin-3.7.16.AppImage.sha512
         owner: "{{ user }}"
         group: "{{ user }}"
-        mode: 775
+        mode: "0775"
       when: not f.stat.exists
 
     - name: Preparing Joplin (2/2)...
@@ -217,7 +217,7 @@
         dest: /tmp/MotionBox-2.0.0-4-linux64.tar.gz
         owner: "{{ user }}"
         group: "{{ user }}"
-        mode: 777
+        mode: "0644"
       when: not f.stat.exists
 
     - name: Extracting MotionBox (2/5)...
@@ -226,7 +226,7 @@
         dest: /opt
         owner: "{{ user }}"
         group: "{{ user }}"
-        mode: 775
+        mode: "0775"
       when: not f.stat.exists
 
     - name: "Setting correct permissions to /opt/MotionBox (3/5)..."
