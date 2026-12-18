@@ -16,9 +16,8 @@ This repo contains ansible collections, roles, modules, etc.
     * [linux_server](jaybeede/linux_server/README.md)
       * Roles
         * [cron](jaybeede/linux_server/roles/cron/README.md)
-        * [docker](jaybeede/linux_server/roles/docker/README.md)
+        * [web](jaybeede/linux_server/roles/web/README.md)
         * [edge](jaybeede/linux_server/roles/edge/README.md)
-        * [wireguard](jaybeede/linux_server/roles/wireguard/README.md)
         * [packages](jaybeede/linux_server/roles/packages/README.md)
         * [system](jaybeede/linux_server/roles/system/README.md)
       * Modules
