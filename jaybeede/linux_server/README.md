@@ -11,7 +11,6 @@ linux_server collection provides a set of ready to use roles & modules to quickl
 * [web](https://github.com/JayBeeDe/ansible_collections/blob/main/jaybeede/linux_server/roles/web/README.md)
 * [cron](https://github.com/JayBeeDe/ansible_collections/blob/main/jaybeede/linux_server/roles/cron/README.md)
 * [edge](https://github.com/JayBeeDe/ansible_collections/blob/main/jaybeede/linux_server/roles/edge/README.md)
-* [wireguard](https://github.com/JayBeeDe/ansible_collections/blob/main/jaybeede/linux_server/roles/wireguard/README.md)
 
 ### Modules
 
