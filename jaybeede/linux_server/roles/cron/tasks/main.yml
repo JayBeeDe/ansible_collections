@@ -10,6 +10,7 @@
         dest: "{{ lib_path }}/kdbxQuery.py"
         mode: "0755"
     - name: Saving telegram token to kdbx...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
@@ -17,6 +18,7 @@
         username: "{{ telegram_chatid }}"
         password: "{{ telegram_token }}"
     - name: Saving matrix token to kdbx (1/2)...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
@@ -25,6 +27,7 @@
         password: "{{ matrix_token }}"
         url: "{{ matrix_homeserver }}" # note that the "store" is still needed for matrix-commander...
     - name: Saving matrix token to kdbx (2/2)...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
@@ -32,6 +35,7 @@
         username: "{{ matrix_chatid }}"
         password: "{{ matrix_deviceid }}"
     - name: Saving blog-db password to kdbx...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
@@ -40,6 +44,7 @@
         password: "{{ blogdb_password }}"
         url: "mysql://blog-db/blog_db"
     - name: Saving virtual-desktop-db password to kdbx...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
@@ -48,6 +53,7 @@
         password: "{{ virtualdesktopdb_password }}"
         url: "mysql://virtual-desktop-db/guacamole_db"
     - name: Saving limesurvey-db password to kdbx...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
@@ -56,6 +62,7 @@
         password: "{{ limesurveydb_password }}"
         url: "mysql://limesurvey-db/limesurveydb"
     - name: Saving etherpad-db password to kdbx...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
@@ -64,6 +71,7 @@
         password: "{{ etherpaddb_password }}"
         url: "mysql://etherpad-db/etherpaddb"
     - name: Saving matrix-db password to kdbx...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
@@ -72,6 +80,7 @@
         password: "{{ matrixdb_password }}"
         url: "postgres://matrix-db/matrixdb"
     - name: Saving syncv3 password to kdbx...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
@@ -80,6 +89,7 @@
         password: "{{ matrixdb_password }}"
         url: "postgres://matrix-db/syncv3"
     - name: Saving telegram password to kdbx...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
@@ -88,6 +98,7 @@
         password: "{{ matrixdb_password }}"
         url: "postgres://matrix-db/telegram"
     - name: Saving whatsapp password to kdbx...
+      no_log: true
       keepass:
         database: "{{ kdbx_path }}"
         keyfile: "{{ kdbx_key_path }}"
