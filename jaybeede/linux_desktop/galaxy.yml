@@ -29,6 +29,10 @@ tags:
   - "vlc"
   - "vscode"
   - "wallpaper"
+dependencies:
+  ansible.utils: "*"
+  community.crypto: "*"
+  community.general: "*"
 repository: https://github.com/JayBeeDe/ansible_collections
 documentation: https://github.com/JayBeeDe/ansible_collections/blob/main/jaybeede/linux_desktop/README.md
 homepage: https://github.com/JayBeeDe/ansible_collections
