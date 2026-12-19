@@ -11,8 +11,8 @@
     - name: Preparing gnome extension environment...
       ansible.builtin.file:
         path: /usr/share/gnome-shell/extensions/
-        mode: 0777
-        owner: root
+        mode: "0755"
+        owner: "{{ user }}" # system-wide extensions are installed as the user
         group: root
         recurse: true
 

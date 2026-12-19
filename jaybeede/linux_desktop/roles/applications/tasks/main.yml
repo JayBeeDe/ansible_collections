@@ -11,8 +11,17 @@
     - name: "Setting correct permissions to /var/log/..."
       ansible.builtin.file:
         path: "/var/log/"
-        mode: "0777"
-      changed_when: false
+        mode: "0775"
+
+    - name: "Creating pCloud log file writable by {{ user }}..."
+      ansible.builtin.file:
+        path: /var/log/pcloud.log
+        state: touch
+        owner: "{{ user }}"
+        group: "{{ user }}"
+        mode: "0644"
+        modification_time: preserve
+        access_time: preserve
 
     - name: Configuring Firefox...
       ansible.builtin.file:

@@ -109,7 +109,7 @@
       ansible.builtin.copy:
         src: "{{ role_path }}/files/libvirt-network.xml"
         dest: /etc/libvirt/qemu/networks/default.xml
-        mode: "0777"
+        mode: "0600"
         owner: libvirt-qemu
         group: libvirt-qemu
         force: false
@@ -135,7 +135,7 @@
       ansible.builtin.copy:
         src: "{{ role_path }}/files/libvirt-vm.xml"
         dest: "/etc/libvirt/qemu/{{ rdp_name }}.xml"
-        mode: "0777"
+        mode: "0600"
         owner: libvirt-qemu
         group: libvirt-qemu
         force: false
@@ -255,7 +255,7 @@
       ansible.builtin.file:
         path: "/tmp/brprinter-installer.log"
         state: touch
-        mode: "0777"
+        mode: "0644"
         owner: "root"
       changed_when: false
 
@@ -474,7 +474,7 @@
         path: "{{ home }}/.ssh/id_rsa.pub"
         owner: "{{ user }}"
         group: "{{ user }}"
-        mode: "0777"
+        mode: "0644"
       changed_when: false # to be checked
 
     - name: "Fix owner of the generated priv key"
