@@ -108,7 +108,7 @@
       community.docker.docker_container:
         detach: true
         hostname: blog-ui
-        image: wordpress
+        image: wordpress:7.2.0
         interactive: true
         name: blog-ui
         recreate: true
@@ -191,7 +191,7 @@
       community.docker.docker_container:
         detach: true
         hostname: virtual-desktop-gtw
-        image: guacamole/guacd
+        image: guacamole/guacd:1.6.0
         interactive: true
         name: virtual-desktop-gtw
         recreate: true
@@ -205,7 +205,7 @@
       community.docker.docker_container:
         detach: true
         hostname: virtual-desktop-ui
-        image: guacamole/guacamole
+        image: guacamole/guacamole:1.6.0
         interactive: true
         name: virtual-desktop-ui
         recreate: true
@@ -330,7 +330,7 @@
       community.docker.docker_container:
         detach: true
         hostname: etherpad-ui
-        image: etherpad/etherpad
+        image: etherpad/etherpad:3.3.30
         interactive: true
         name: etherpad-ui
         recreate: true
@@ -433,7 +433,7 @@
       community.docker.docker_container:
         detach: true
         hostname: matrix-ui
-        image: vectorim/element-web:latest
+        image: vectorim/element-web:v1.12.38
         interactive: true
         name: matrix-ui
         recreate: true
@@ -475,7 +475,7 @@
       community.docker.docker_container:
         detach: true
         hostname: matrix-gtw
-        image: matrixdotorg/synapse:latest
+        image: matrixdotorg/synapse:v1.167.1
         interactive: true
         name: matrix-gtw
         recreate: true
@@ -506,7 +506,7 @@
       community.docker.docker_container:
         detach: true
         hostname: matrix-proxy
-        image: ghcr.io/matrix-org/sliding-sync:latest
+        image: ghcr.io/matrix-org/sliding-sync:v0.99.19
         interactive: true
         name: matrix-proxy
         recreate: true
