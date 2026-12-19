@@ -406,6 +406,7 @@
       register: userHasSshKey
 
     - name: "Creating {{ user }} user with SSH key..."
+      no_log: true
       ansible.builtin.user:
         name: "{{ user }}"
         comment: "{{ user }}"

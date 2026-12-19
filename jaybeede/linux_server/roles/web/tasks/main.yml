@@ -75,6 +75,7 @@
     # related to volume init >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
     - name: Running blog-db
+      no_log: true
       community.docker.docker_container:
         detach: true
         hostname: blog-db
@@ -103,6 +104,7 @@
         directory_mode: true
 
     - name: Running blog-ui
+      no_log: true
       community.docker.docker_container:
         detach: true
         hostname: blog-ui
@@ -163,6 +165,7 @@
         - wps-hide-login
 
     - name: Running virtual-desktop-db
+      no_log: true
       community.docker.docker_container:
         detach: true
         hostname: virtual-desktop-db
@@ -198,6 +201,7 @@
         tty: true
 
     - name: Running virtual-desktop-ui
+      no_log: true
       community.docker.docker_container:
         detach: true
         hostname: virtual-desktop-ui
@@ -225,6 +229,7 @@
         command: /bin/sh -c "rm -fr /home/guacamole/tomcat/webapps/ROOT/ && ln -s /home/guacamole/tomcat/webapps/guacamole.war /home/guacamole/tomcat/webapps/virtual-desktop.war && ln -s /home/guacamole/tomcat/webapps/guacamole.war /home/guacamole/tomcat/webapps/ROOT.war"
 
     - name: Running limesurvey-db
+      no_log: true
       community.docker.docker_container:
         detach: true
         hostname: limesurvey-db
@@ -247,6 +252,7 @@
       when: resetPaths['limesurvey-db'] is defined
 
     - name: Running limesurvey-ui
+      no_log: true
       community.docker.docker_container:
         detach: true
         hostname: limesurvey-ui
@@ -290,6 +296,7 @@
           urlPrefix: jawanndenn
 
     - name: Running etherpad-db
+      no_log: true
       community.docker.docker_container:
         detach: true
         hostname: etherpad-db
@@ -319,6 +326,7 @@
         force: false
 
     - name: Running etherpad-ui
+      no_log: true
       community.docker.docker_container:
         detach: true
         hostname: etherpad-ui
@@ -389,6 +397,7 @@
             gateway: 10.10.10.1
 
     - name: Running matrix-db
+      no_log: true
       community.docker.docker_container:
         detach: true
         hostname: matrix-db
@@ -493,6 +502,7 @@
         command: /bin/bash -c "/usr/bin/chown -R 991:991 /data"
 
     - name: Running matrix-proxy
+      no_log: true
       community.docker.docker_container:
         detach: true
         hostname: matrix-proxy
