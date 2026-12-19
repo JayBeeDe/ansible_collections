@@ -428,7 +428,6 @@
     - name: Logical evaluation...
       ansible.builtin.set_fact:
         mouse_vendor: "{{ command_output.stdout }}"
-        changed_when: false
 
     - name: "Configuring no-wakup-from-mouse udev rule..."
       ansible.builtin.template:
