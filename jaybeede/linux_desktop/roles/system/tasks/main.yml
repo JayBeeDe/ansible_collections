@@ -270,15 +270,18 @@
       changed_when: false
 
     - name: "Installing Printer..."
-      ansible.builtin.shell: echo -e "{{ printer_model }}\n1\n{{ printer_ip }}" | /bin/bash "/tmp/brprinter-installer.sh"
+      ansible.builtin.shell: set -o pipefail && printf '%s\n1\n%s\n' "{{ printer_model }}" "{{ printer_ip }}" | /bin/bash "/tmp/brprinter-installer.sh"
       args:
         chdir: "/tmp/"
+        executable: /bin/bash
       register: printer
       changed_when: "'Creation du dossier ' in printer.stdout"
       notify: Fix broken packages
 
     - name: "Logical evaluation..."
-      ansible.builtin.shell: /usr/bin/lpstat -d | grep "{{ printer_model }}" | cat
+      ansible.builtin.shell: set -o pipefail && /usr/bin/lpstat -d | { grep "{{ printer_model }}" || true; }
+      args:
+        executable: /bin/bash
       register: defaultPrinter
       changed_when: false
 
@@ -421,7 +424,9 @@
       when: user not in userExists.ansible_facts.getent_passwd or not userHasSshKey.stat.exists
 
     - name: "Finding Mouse Vendor ID..."
-      ansible.builtin.shell: lsusb | awk 'tolower($0) ~ /mouse/ {gsub(":[0-9a-f]+", "",$6); print $6; exit}'
+      ansible.builtin.shell: set -o pipefail && lsusb | awk 'tolower($0) ~ /mouse/ {gsub(":[0-9a-f]+", "",$6); print $6; exit}'
+      args:
+        executable: /bin/bash
       register: command_output
       changed_when: false
 

@@ -104,7 +104,9 @@
       when: locale !="en_US"
 
     - name: "Logical evaluation..."
-      ansible.builtin.shell: "localectl status | grep LANG={{ locale }}.UTF-8 | cat"
+      ansible.builtin.shell: "set -o pipefail && localectl status | { grep LANG={{ locale }}.UTF-8 || true; }"
+      args:
+        executable: /bin/bash
       when: locale !="en_US"
       register: lcl
       changed_when: false
