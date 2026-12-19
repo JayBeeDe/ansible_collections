@@ -11,8 +11,8 @@
     - name: Preparing gnome extension environment...
       ansible.builtin.file:
         path: /usr/share/gnome-shell/extensions/
-        mode: 0777
-        owner: root
+        mode: "0755"
+        owner: "{{ user }}" # system-wide extensions are installed as the user
         group: root
         recurse: true
 
@@ -29,6 +29,7 @@
 
 - block:
     - name: Installing and enabling Gnome Extensions (forcing mode)...
+      no_log: true
       jaybeede.linux_desktop.gnome_extensions:
         url: "{{ extension_item }}"
         action: enable
@@ -44,6 +45,7 @@
         loop_var: extension_item
 
     - name: Installing and enabling Gnome Extensions...
+      no_log: true
       jaybeede.linux_desktop.gnome_extensions:
         url: "{{ extension_item }}"
         action: enable
@@ -67,6 +69,7 @@
     - ansible.builtin.meta: flush_handlers
 
     - name: Installing and enabling Arc-menu Extension...
+      no_log: true
       jaybeede.linux_desktop.gnome_extensions:
         url: https://gitlab.com/arcmenu/ArcMenu
         action: enable

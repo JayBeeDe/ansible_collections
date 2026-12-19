@@ -14,6 +14,10 @@ tags:
   - "apt"
   - "systemd"
   - "docker"
+dependencies:
+  ansible.posix: "*"
+  community.docker: "*"
+  community.general: "*"
 repository: https://github.com/JayBeeDe/ansible_collections
 documentation: https://github.com/JayBeeDe/ansible_collections/blob/main/jaybeede/linux_server/README.md
 homepage: https://github.com/JayBeeDe/ansible_collections

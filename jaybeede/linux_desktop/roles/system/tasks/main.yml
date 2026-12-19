@@ -109,7 +109,7 @@
       ansible.builtin.copy:
         src: "{{ role_path }}/files/libvirt-network.xml"
         dest: /etc/libvirt/qemu/networks/default.xml
-        mode: "0777"
+        mode: "0600"
         owner: libvirt-qemu
         group: libvirt-qemu
         force: false
@@ -135,7 +135,7 @@
       ansible.builtin.copy:
         src: "{{ role_path }}/files/libvirt-vm.xml"
         dest: "/etc/libvirt/qemu/{{ rdp_name }}.xml"
-        mode: "0777"
+        mode: "0600"
         owner: libvirt-qemu
         group: libvirt-qemu
         force: false
@@ -255,7 +255,7 @@
       ansible.builtin.file:
         path: "/tmp/brprinter-installer.log"
         state: touch
-        mode: "0777"
+        mode: "0644"
         owner: "root"
       changed_when: false
 
@@ -270,15 +270,18 @@
       changed_when: false
 
     - name: "Installing Printer..."
-      ansible.builtin.shell: echo -e "{{ printer_model }}\n1\n{{ printer_ip }}" | /bin/bash "/tmp/brprinter-installer.sh"
+      ansible.builtin.shell: set -o pipefail && printf '%s\n1\n%s\n' "{{ printer_model }}" "{{ printer_ip }}" | /bin/bash "/tmp/brprinter-installer.sh"
       args:
         chdir: "/tmp/"
+        executable: /bin/bash
       register: printer
       changed_when: "'Creation du dossier ' in printer.stdout"
       notify: Fix broken packages
 
     - name: "Logical evaluation..."
-      ansible.builtin.shell: /usr/bin/lpstat -d | grep "{{ printer_model }}" | cat
+      ansible.builtin.shell: set -o pipefail && /usr/bin/lpstat -d | { grep "{{ printer_model }}" || true; }
+      args:
+        executable: /bin/bash
       register: defaultPrinter
       changed_when: false
 
@@ -406,6 +409,7 @@
       register: userHasSshKey
 
     - name: "Creating {{ user }} user with SSH key..."
+      no_log: true
       ansible.builtin.user:
         name: "{{ user }}"
         comment: "{{ user }}"
@@ -420,14 +424,15 @@
       when: user not in userExists.ansible_facts.getent_passwd or not userHasSshKey.stat.exists
 
     - name: "Finding Mouse Vendor ID..."
-      ansible.builtin.shell: lsusb | awk 'tolower($0) ~ /mouse/ {gsub(":[0-9a-f]+", "",$6); print $6; exit}'
+      ansible.builtin.shell: set -o pipefail && lsusb | awk 'tolower($0) ~ /mouse/ {gsub(":[0-9a-f]+", "",$6); print $6; exit}'
+      args:
+        executable: /bin/bash
       register: command_output
       changed_when: false
 
     - name: Logical evaluation...
       ansible.builtin.set_fact:
         mouse_vendor: "{{ command_output.stdout }}"
-        changed_when: false
 
     - name: "Configuring no-wakup-from-mouse udev rule..."
       ansible.builtin.template:
@@ -474,7 +479,7 @@
         path: "{{ home }}/.ssh/id_rsa.pub"
         owner: "{{ user }}"
         group: "{{ user }}"
-        mode: "0777"
+        mode: "0644"
       changed_when: false # to be checked
 
     - name: "Fix owner of the generated priv key"
